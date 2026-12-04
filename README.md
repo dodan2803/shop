@@ -32,7 +32,7 @@ Kế hoạch, phân công và danh sách API: xem doc kế hoạch của nhóm.
 | `Access denied for user 'root'@'localhost'` | Chưa tạo `application-local.properties` hoặc sai mật khẩu trong đó |
 | `Unknown database 'shop_db'` | Chưa chạy bước 2 |
 | `Port 8080 was already in use` | Đang có một bản server khác chạy, tắt nó đi |
-| `Schema-validation: missing table [...]` | Database trên máy bạn cũ hơn code: chạy lại `schema.sql` và `seed.sql` |
+| `Schema validation: missing table [...]` hoặc `missing column [...]` | Database trên máy bạn cũ hơn code: chạy lại `schema.sql` và `seed.sql` |
 | `Non-resolvable parent POM ... status code: 403` | Mạng của bạn bị Maven Central chặn: làm theo mục "Maven báo lỗi 403" bên dưới |
 | `Main method not found in the file` | Project chưa biên dịch được, thường do lỗi 403 ở trên: sửa lỗi đó trước |
 
