@@ -1,0 +1,25 @@
+# Cấu hình riêng từng máy, chứa mật khẩu MySQL: KHÔNG đưa lên GitHub
+application-local.properties
+
+# Kết quả build của Maven (tạo lại được bất cứ lúc nào)
+target/
+
+# Ảnh admin tải lên lúc chạy web (Người 4). Ảnh mẫu cho seed để trong static/images/
+uploads/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Log
+*.log

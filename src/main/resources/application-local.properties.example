@@ -1,0 +1,10 @@
+# FILE MẪU. Cách dùng:
+# 1. Chép file này thành application-local.properties (cùng thư mục, bỏ đuôi .example)
+# 2. Sửa username/password thành tài khoản MySQL trên máy bạn
+# File application-local.properties đã nằm trong .gitignore nên không bị đưa lên GitHub.
+
+spring.datasource.username=root
+spring.datasource.password=DOI_THANH_MAT_KHAU_MYSQL_CUA_BAN
+
+# Bỏ dấu # ở dòng dưới nếu muốn xem câu SQL mà Hibernate chạy (hữu ích khi tìm lỗi)
+# spring.jpa.show-sql=true

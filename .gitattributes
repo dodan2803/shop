@@ -1,0 +1,12 @@
+# Nhóm dùng cả Windows và macOS: Git tự đổi kiểu xuống dòng cho đúng từng máy,
+# để không có Pull Request nào "sửa toàn bộ file" chỉ vì khác ký tự xuống dòng.
+* text=auto
+
+# Script chạy trên macOS/Linux phải giữ LF, script Windows giữ CRLF
+mvnw text eol=lf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
