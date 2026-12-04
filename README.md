@@ -1,7 +1,7 @@
 # Shop máy tính – bài tập lớn Công nghệ Web
 
 Web bán máy tính, linh kiện. Giao diện HTML/CSS/JS nằm trong `src/main/resources/static`, server Spring Boot, CSDL MySQL 8.
-Kế hoạch, phân công và danh sách API: xem doc kế hoạch của nhóm.
+Kế hoạch, danh sách chức năng và danh sách API: xem doc kế hoạch.
 
 ## Cần cài
 
@@ -23,7 +23,7 @@ Kế hoạch, phân công và danh sách API: xem doc kế hoạch của nhóm.
    thành `src/main/resources/application-local.properties`, sửa mật khẩu MySQL của bạn.
    File này không bị đưa lên GitHub.
 4. Chạy: mở `ShopApplication.java` trong VS Code, bấm **Run** phía trên hàm `main`.
-5. Mở http://localhost:8080 thấy chữ "Server đang chạy" là xong.
+5. Mở http://localhost:8080 thấy header đỏ có menu danh mục (Laptop, PC, Màn hình...) là xong.
 
 ## Lỗi hay gặp
 
@@ -79,9 +79,36 @@ shop/
   postman/        bộ API mẫu đã export
 ```
 
-## Quy tắc Git
+## Thêm một API mới
 
-- Nhánh `main` lúc nào cũng phải chạy được; mọi thay đổi vào `main` đi qua Pull Request, Người 1 xem và gộp.
-- Mỗi người làm trên nhánh riêng `feature/<chuc-nang>`, ví dụ `feature/gio-hang`.
-- Đầu mỗi buổi: `git pull origin main` vào nhánh của mình.
-- Cần thêm bảng hoặc cột: nhắn nhóm, Người 1 sửa `database/schema.sql`.
+Làm theo đúng khuôn của chức năng mẫu "danh mục" (`GET /api/categories`):
+
+1. **DTO** (`dto/`): hình dạng JSON trả về, ví dụ `CategoryResponse`. Không trả thẳng Entity.
+2. **Repository** (`repository/`): thêm hàm truy vấn nếu `JpaRepository` chưa có sẵn.
+3. **Service** (`service/`): mọi kiểm tra và xử lý nằm ở đây. Gặp lỗi thì `throw new ApiException(HttpStatus..., "câu báo lỗi")`.
+4. **Controller** (`controller/`): chỉ nhận request, gọi Service, trả kết quả.
+5. **Postman**: thử API, lưu request vào thư mục `postman/`.
+6. **Giao diện**: gọi bằng `api('GET', '/api/...')` trong `js/api.js`.
+
+API cần đăng nhập: gọi `authService.requireUser(session)` ở đầu hàm Service/Controller.
+API admin: đặt dưới `/api/admin/...`, `AdminInterceptor` tự chặn người không phải ADMIN.
+
+## Giao diện chung
+
+| File | Để làm gì |
+| --- | --- |
+| `css/common.css` | Màu, nút, form, bảng, thẻ sản phẩm, khung admin |
+| `js/api.js` | `api()`, `getCurrentUser()`, `requireLogin()`, `requireAdmin()`, `showToast()`, `formatPrice()`, `escapeHtml()` |
+| `js/layout.js` | Header, menu danh mục, footer cho trang khách: trang chỉ cần `<div id="site-header">` và `<div id="site-footer">` |
+| `js/admin-layout.js` | Menu trái và thanh trên cho trang trong `admin/` |
+
+Xem `index.html` (trang khách) và `admin/dashboard.html` (trang admin) làm mẫu.
+
+## Git
+
+Git dùng để sao lưu: làm xong một phần chạy được thì commit thẳng lên `main` rồi push.
+```
+git add -A
+git commit -m "mô tả ngắn"
+git push
+```

@@ -18,6 +18,10 @@ CREATE DATABASE shop_db
 
 USE shop_db;
 
+-- Báo cho MySQL biết file này viết bằng UTF-8, để tiếng Việt không bị lỗi font
+-- khi chạy bằng dòng lệnh `mysql` (Workbench vốn đã dùng UTF-8).
+SET NAMES utf8mb4;
+
 -- ---------------------------------------------------------------------
 -- 1. users: khách hàng và admin
 -- ---------------------------------------------------------------------

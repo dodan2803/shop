@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "Shop - Danh mục",
+    "description": "API mẫu: mọi API mới làm theo khuôn DTO → Service → Controller → thử ở đây → nối giao diện.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Danh sách danh mục",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "Shop - Đăng nhập (Người 1)",
+    "description": "Chạy server trước. Postman tự giữ cookie JSESSIONID, nên sau khi gọi Đăng nhập thì các request sau được tính là đã đăng nhập. Muốn thử lại từ đầu: gọi Đăng xuất.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Đăng ký",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Phạm Thị Cúc\",\n  \"email\": \"cuc@example.com\",\n  \"password\": \"123456\",\n  \"phone\": \"0912345678\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Đăng nhập (admin)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@shop.vn\",\n  \"password\": \"Admin@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Đăng nhập (khách An)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"an@example.com\",\n  \"password\": \"Khach@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Ai đang đăng nhập",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "Thử quyền admin (chưa có API thật: admin được 404, khách 403, chưa đăng nhập 401)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+    },
+    {
+      "name": "Đăng xuất",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+    }
+  ]
+}

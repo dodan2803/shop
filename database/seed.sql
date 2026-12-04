@@ -19,6 +19,10 @@
 
 USE shop_db;
 
+-- Báo cho MySQL biết file này viết bằng UTF-8, để tiếng Việt không bị lỗi font
+-- khi chạy bằng dòng lệnh `mysql` (Workbench vốn đã dùng UTF-8).
+SET NAMES utf8mb4;
+
 -- ---------------------------------------------------------------- users
 INSERT INTO users (id, full_name, email, password_hash, phone, role, locked, created_at) VALUES
 (1, 'Quản trị viên', 'admin@shop.vn', '$2a$10$IjZO3a4yjGCNj822lecrZOAx.xIbQZlf/Y8aZDxJinFAQ.jwneC1q', '0900000000', 'ADMIN', 0, '2026-06-01 08:00:00'),
