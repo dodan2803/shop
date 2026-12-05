@@ -60,8 +60,7 @@ function renderHeader() {
 async function loadCategoryMenu() {
     const menu = document.getElementById('category-menu');
     try {
-        // silent: menu không tải được thì để trống, không cần báo lỗi đỏ ở mọi trang
-        const categories = await api('GET', '/api/categories', undefined, { silent: true });
+        const categories = await getCategories();
         const current = getParam('category');
         menu.innerHTML = categories.map(c => `
             <li><a href="/products.html?category=${encodeURIComponent(c.slug)}"
@@ -102,6 +101,33 @@ function updateCartBadge(count) {
     if (!badge) return;
     badge.textContent = count;
     badge.classList.toggle('hidden', !count);
+}
+
+/**
+ * Vẽ MỘT thẻ sản phẩm (ảnh, tên, giá). Dùng ở trang chủ, danh sách, tìm kiếm.
+ * product là một phần tử của API danh sách: { id, name, thumbnail, brandName, price, salePrice, inStock }.
+ * Trả về chuỗi HTML; nơi gọi tự ghép nhiều thẻ lại: products.map(renderProductCard).join('').
+ */
+function renderProductCard(product) {
+    const onSale = product.salePrice !== null && product.salePrice < product.price;
+    const currentPrice = onSale ? product.salePrice : product.price;
+    const percent = onSale ? Math.round((product.price - product.salePrice) * 100 / product.price) : 0;
+
+    return `
+        <a class="product-card" href="/product.html?id=${product.id}">
+            <div class="product-thumb">
+                <img src="${escapeHtml(product.thumbnail || '/images/no-image.svg')}"
+                     alt="${escapeHtml(product.name)}" loading="lazy">
+                ${onSale ? `<span class="discount-tag">-${percent}%</span>` : ''}
+                ${product.inStock ? '' : '<span class="soldout-tag">Hết hàng</span>'}
+            </div>
+            <div class="product-brand">${escapeHtml(product.brandName)}</div>
+            <div class="product-name">${escapeHtml(product.name)}</div>
+            <div class="product-price">
+                <span class="price">${formatPrice(currentPrice)}</span>
+                ${onSale ? `<span class="price-old">${formatPrice(product.price)}</span>` : ''}
+            </div>
+        </a>`;
 }
 
 function renderFooter() {

@@ -98,8 +98,9 @@ API admin: đặt dưới `/api/admin/...`, `AdminInterceptor` tự chặn ngư�
 | File | Để làm gì |
 | --- | --- |
 | `css/common.css` | Màu, nút, form, bảng, thẻ sản phẩm, khung admin |
+| `css/shop.css` | Riêng các trang khách xem hàng: banner, cột lọc, phân trang, trang chi tiết |
 | `js/api.js` | `api()`, `getCurrentUser()`, `requireLogin()`, `requireAdmin()`, `showToast()`, `formatPrice()`, `escapeHtml()` |
-| `js/layout.js` | Header, menu danh mục, footer cho trang khách: trang chỉ cần `<div id="site-header">` và `<div id="site-footer">` |
+| `js/layout.js` | Header, menu danh mục, footer cho trang khách: trang chỉ cần `<div id="site-header">` và `<div id="site-footer">`. Có `renderProductCard(product)` vẽ một thẻ sản phẩm |
 | `js/admin-layout.js` | Menu trái và thanh trên cho trang trong `admin/` |
 
 Xem `index.html` (trang khách) và `admin/dashboard.html` (trang admin) làm mẫu.

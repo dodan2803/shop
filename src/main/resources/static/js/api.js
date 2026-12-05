@@ -4,6 +4,8 @@
    Hàm chính:
      api(method, url, body, options)  gọi API của server, trả về dữ liệu JSON
      getCurrentUser()                 ai đang đăng nhập (null nếu chưa)
+     getCategories()                  danh sách danh mục (chỉ gọi server một lần)
+     getParam(name)                   đọc tham số trên đường dẫn (?q=asus)
      requireLogin() / requireAdmin()  chặn trang nếu chưa đăng nhập / không phải admin
      showToast(message, type)         hiện thông báo nổi góc phải
      formatPrice(number)              25990000 → "25.990.000₫"
@@ -126,6 +128,22 @@ async function logout() {
         clearCurrentUser();
         location.href = '/';
     }
+}
+
+/* ---------------------------------------------------------- danh mục */
+
+let categoriesPromise = null;
+
+/**
+ * Danh sách danh mục [{ id, name, slug }]. Header và trang danh sách cùng cần,
+ * nên lưu lại để chỉ gọi server MỘT lần mỗi trang.
+ */
+function getCategories() {
+    if (!categoriesPromise) {
+        categoriesPromise = api('GET', '/api/categories', undefined, { silent: true })
+            .catch(() => []);
+    }
+    return categoriesPromise;
 }
 
 /* ---------------------------------------------------------- tiện ích */

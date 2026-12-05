@@ -1,0 +1,436 @@
+/* =====================================================================
+   shop.css: kiểu riêng của các trang KHÁCH xem hàng
+   (trang chủ, danh sách, chi tiết). Nạp SAU common.css.
+   ===================================================================== */
+
+/* ---------------------------------------------------------- đường dẫn "Trang chủ / Laptop / ..." */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.breadcrumb a:hover {
+    color: var(--primary);
+}
+
+.breadcrumb .sep {
+    color: #d1d5db;
+}
+
+/* ---------------------------------------------------------- trang chủ */
+.hero {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.hero-side {
+    display: grid;
+    gap: 12px;
+}
+
+.banner {
+    border-radius: var(--radius);
+    color: var(--white);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 140px;
+}
+
+.banner h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.banner p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.banner .btn {
+    align-self: flex-start;
+}
+
+.banner-main {
+    min-height: 300px;
+    background: linear-gradient(135deg, #d70018 0%, #7f1d1d 100%);
+}
+
+.banner-main h2 {
+    font-size: 34px;
+}
+
+.banner-blue  { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%); }
+.banner-dark  { background: linear-gradient(135deg, #374151 0%, #111827 100%); }
+
+.category-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.category-tile {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.category-tile:hover {
+    color: var(--primary);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.section {
+    margin-bottom: 28px;
+}
+
+/* Trang chủ: 4 thẻ một hàng, 8 sản phẩm vừa đúng 2 hàng */
+.section .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    text-transform: uppercase;
+}
+
+.section-head a {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ---------------------------------------------------------- trang danh sách */
+.listing {
+    display: grid;
+    grid-template-columns: 240px 1fr;  /* cột lọc 240px, phần còn lại cho lưới sản phẩm */
+    gap: 16px;
+    align-items: start;
+}
+
+.filters {
+    position: sticky;
+    top: 120px;                        /* dính dưới header khi cuộn */
+    padding: 16px;
+}
+
+.filter-summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.filters details[open] .filter-summary {
+    margin-bottom: 14px;
+}
+
+.filters h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+.filter-group {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+}
+
+.filter-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.check input {
+    accent-color: var(--primary);
+    width: 16px;
+    height: 16px;
+}
+
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.price-range input {
+    width: 0;                          /* để flex tự chia đều hai ô */
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+
+.listing-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.listing-head h1 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.listing-head select {
+    width: auto;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 20px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+}
+
+.pagination a,
+.pagination span {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.pagination a:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.pagination .current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+}
+
+.pagination .dots {
+    border: none;
+    background: none;
+}
+
+/* ---------------------------------------------------------- trang chi tiết */
+.detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 16px;
+}
+
+.gallery-main {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.gallery-main img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+}
+
+.gallery-thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+}
+
+.gallery-thumbs button {
+    padding: 0;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--white);
+}
+
+.gallery-thumbs button.active {
+    border-color: var(--primary);
+}
+
+.gallery-thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-info h1 {
+    font-size: 24px;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.detail-price {
+    background: #fef2f2;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.detail-price .price {
+    font-size: 28px;
+}
+
+.detail-price .price-old {
+    font-size: 16px;
+    margin: 0;
+}
+
+.qty {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.qty button {
+    width: 36px;
+    border: none;
+    background: var(--bg);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.qty input {
+    width: 56px;
+    border: none;
+    text-align: center;
+    font-size: 15px;
+    -moz-appearance: textfield;
+}
+
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+.buy-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.buy-row .btn-primary {
+    flex: 1;
+    padding: 12px 18px;
+    font-size: 16px;
+}
+
+.perks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.perks li {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.perks li:last-child {
+    border-bottom: none;
+}
+
+.detail-bottom {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.spec-table td:first-child {
+    width: 40%;
+    color: var(--text-muted);
+    background: #f9fafb;
+}
+
+.description {
+    white-space: pre-line;             /* giữ xuống dòng admin gõ trong mô tả */
+}
+
+/* ---------------------------------------------------------- màn hình hẹp */
+@media (min-width: 901px) {
+    .filter-summary {
+        display: none;                 /* máy tính: cột lọc luôn mở, không cần nút gập */
+    }
+}
+
+@media (max-width: 900px) {
+    .hero,
+    .listing,
+    .detail,
+    .detail-bottom {
+        grid-template-columns: 1fr;    /* xếp chồng thành một cột */
+    }
+
+    .filters {
+        position: static;
+    }
+
+    .section .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

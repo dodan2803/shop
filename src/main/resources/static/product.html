@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết sản phẩm – PC SHOP</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <main class="page">
+        <div class="container" id="content">
+            <p class="muted">Đang tải...</p>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script>
+        // Trang mở bằng /product.html?id=5
+        const productId = getParam('id');
+        const content = document.getElementById('content');
+
+        async function loadProduct() {
+            let p;
+            try {
+                // silent: lỗi 404 thì hiện khung "không tìm thấy" ngay trên trang, không cần thông báo nổi
+                p = await api('GET', `/api/products/${encodeURIComponent(productId)}`, undefined, { silent: true });
+            } catch (e) {
+                content.innerHTML = `
+                    <div class="card empty-state">
+                        <h2>Không tìm thấy sản phẩm</h2>
+                        <p class="muted">Sản phẩm không tồn tại hoặc đã ngừng bán.</p>
+                        <a href="/" class="btn btn-primary">Về trang chủ</a>
+                    </div>`;
+                return;
+            }
+
+            document.title = `${p.name} – PC SHOP`;
+            const onSale = p.salePrice !== null && p.salePrice < p.price;
+            const currentPrice = onSale ? p.salePrice : p.price;
+            const percent = onSale ? Math.round((p.price - p.salePrice) * 100 / p.price) : 0;
+            const inStock = p.stock > 0;
+
+            content.innerHTML = `
+                <nav class="breadcrumb">
+                    <a href="/">Trang chủ</a><span class="sep">/</span>
+                    <a href="/products.html?category=${encodeURIComponent(p.category.slug)}">${escapeHtml(p.category.name)}</a>
+                    <span class="sep">/</span><span>${escapeHtml(p.name)}</span>
+                </nav>
+
+                <div class="card detail">
+                    <div>
+                        <div class="gallery-main"><img id="main-image" src="${escapeHtml(p.images[0] || '/images/no-image.svg')}" alt="${escapeHtml(p.name)}"></div>
+                        <div class="gallery-thumbs" id="thumbs">
+                            ${p.images.map((url, i) => `
+                                <button type="button" class="${i === 0 ? 'active' : ''}" data-url="${escapeHtml(url)}" aria-label="Ảnh ${i + 1}">
+                                    <img src="${escapeHtml(url)}" alt="">
+                                </button>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="detail-info">
+                        <h1>${escapeHtml(p.name)}</h1>
+                        <div class="detail-meta">
+                            <span>Hãng: <strong>${escapeHtml(p.brand.name)}</strong></span>
+                            <span>Mã SP: <strong>${p.id}</strong></span>
+                            ${inStock
+                                ? '<span class="badge badge-success">Còn hàng</span>'
+                                : '<span class="badge badge-danger">Hết hàng</span>'}
+                        </div>
+
+                        <div class="detail-price">
+                            <span class="price">${formatPrice(currentPrice)}</span>
+                            ${onSale ? `<span class="price-old">${formatPrice(p.price)}</span>
+                                        <span class="badge badge-danger">-${percent}%</span>` : ''}
+                        </div>
+
+                        <div class="buy-row">
+                            <div class="qty">
+                                <button type="button" id="qty-minus" aria-label="Bớt">−</button>
+                                <input type="number" id="qty" value="1" min="1" max="${p.stock}" aria-label="Số lượng" ${inStock ? '' : 'disabled'}>
+                                <button type="button" id="qty-plus" aria-label="Thêm">+</button>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="add-to-cart" ${inStock ? '' : 'disabled'}>
+                                ${inStock ? 'Thêm vào giỏ' : 'Tạm hết hàng'}
+                            </button>
+                        </div>
+
+                        <ul class="perks">
+                            <li>✔ Hàng chính hãng, bảo hành theo hãng</li>
+                            <li>✔ Thanh toán khi nhận hàng (COD)</li>
+                            <li>✔ Đổi trả trong 7 ngày nếu lỗi do nhà sản xuất</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="detail-bottom">
+                    <section class="card">
+                        <h2>Thông số kỹ thuật</h2>
+                        ${p.specs.length ? `
+                            <table class="table spec-table">
+                                ${p.specs.map(s => `
+                                    <tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.value)}</td></tr>`).join('')}
+                            </table>` : '<p class="muted">Chưa có thông số.</p>'}
+                    </section>
+                    <section class="card">
+                        <h2>Mô tả sản phẩm</h2>
+                        <p class="description">${escapeHtml(p.description || 'Chưa có mô tả.')}</p>
+                    </section>
+                </div>`;
+
+            setupGallery();
+            setupQuantity(p.stock);
+            document.getElementById('add-to-cart').addEventListener('click', () => {
+                const quantity = Number(document.getElementById('qty').value);
+                // Bước 4 (giỏ hàng) thay dòng này bằng lời gọi POST /api/cart/items
+                showToast(`Giỏ hàng làm ở bước 4 (đã chọn ${quantity} sản phẩm)`);
+            });
+        }
+
+        /** Bấm ảnh nhỏ thì đổi ảnh lớn. */
+        function setupGallery() {
+            const thumbs = document.getElementById('thumbs');
+            thumbs.addEventListener('click', e => {
+                const button = e.target.closest('button');   // bấm trúng <img> bên trong thì lấy nút chứa nó
+                if (!button) return;
+                document.getElementById('main-image').src = button.dataset.url;
+                thumbs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === button));
+            });
+        }
+
+        /** Ô số lượng: luôn nằm trong khoảng 1..tồn kho, kể cả khi gõ tay. */
+        function setupQuantity(stock) {
+            const input = document.getElementById('qty');
+            const clamp = value => Math.min(Math.max(1, Math.floor(Number(value) || 1)), Math.max(stock, 1));
+            document.getElementById('qty-minus').addEventListener('click', () => input.value = clamp(+input.value - 1));
+            document.getElementById('qty-plus').addEventListener('click', () => input.value = clamp(+input.value + 1));
+            input.addEventListener('change', () => input.value = clamp(input.value));
+        }
+
+        loadProduct();
+    </script>
+</body>
+</html>

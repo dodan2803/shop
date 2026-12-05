@@ -323,10 +323,47 @@ main.page {
     transform: translateY(-2px);
 }
 
-.product-card img {
+.product-thumb {
+    position: relative;        /* để nhãn -10% / Hết hàng đặt chồng lên góc ảnh */
+}
+
+.product-thumb img {
     aspect-ratio: 1 / 1;
     object-fit: contain;
     width: 100%;
+}
+
+.discount-tag,
+.soldout-tag {
+    position: absolute;
+    top: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.discount-tag { left: 6px; background: var(--primary); }
+.soldout-tag  { right: 6px; background: #4b5563; }
+
+.product-brand {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.product-price {
+    margin-top: auto;          /* giá luôn nằm sát đáy thẻ, các thẻ thẳng hàng */
+    display: flex;
+    flex-wrap: wrap;           /* thẻ hẹp thì giá cũ xuống dòng, không đè lên giá mới */
+    align-items: baseline;
+    column-gap: 6px;
+}
+
+.product-price .price-old {
+    margin-left: 0;
 }
 
 .product-name {
@@ -544,6 +581,15 @@ main.page {
         order: 3;              /* ô tìm kiếm xuống dòng riêng, chiếm hết bề ngang */
         max-width: none;
         flex-basis: 100%;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .product-card {
+        padding: 8px;
     }
 
     .header-link .label {

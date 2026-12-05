@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "Shop - Xem sản phẩm",
+    "description": "API khách xem hàng. Không cần đăng nhập.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Danh sách hãng",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/brands" }
+    },
+    {
+      "name": "Hãng có hàng trong danh mục Laptop",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/brands?category=laptop" }
+    },
+    {
+      "name": "Tất cả sản phẩm, trang 1",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products" }
+    },
+    {
+      "name": "Laptop ASUS 15–25 triệu, giá tăng dần (phép thử Xong khi)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?category=laptop&brand=1&minPrice=15000000&maxPrice=25000000&sort=price_asc"
+      }
+    },
+    {
+      "name": "Tìm 'asus 4060'",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?q=asus 4060" }
+    },
+    {
+      "name": "Trang chủ: đang giảm giá + sản phẩm mới",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/featured" }
+    },
+    {
+      "name": "Chi tiết sản phẩm id 1",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/1" }
+    },
+    {
+      "name": "Sản phẩm đã ẩn (id 7): phải trả 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/7" }
+    },
+    {
+      "name": "Lỗi: giá thấp nhất > cao nhất, phải trả 400",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?minPrice=5000000&maxPrice=1000000" }
+    }
+  ]
+}

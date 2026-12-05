@@ -5,20 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PC SHOP – Máy tính, laptop, linh kiện</title>
     <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/shop.css">
 </head>
 <body>
     <div id="site-header"></div>
 
     <main class="page">
         <div class="container">
-            <!-- Trang tạm để thử khung chung. Bước 2 thay bằng trang chủ thật
-                 (banner, sản phẩm nổi bật, sản phẩm mới). -->
-            <div class="card">
-                <h1>Khung giao diện đã chạy</h1>
-                <p class="muted">Header, menu danh mục (lấy từ <code>/api/categories</code>) và footer
-                    đều do <code>js/layout.js</code> vẽ. Trang chủ thật làm ở bước 2.</p>
-                <button type="button" class="btn btn-primary" id="test-error">Thử gọi một API lỗi</button>
+
+            <!-- Banner: chỉ là khối màu và chữ, bấm vào thì mở trang danh sách đã lọc sẵn -->
+            <div class="hero">
+                <div class="banner banner-main">
+                    <h2>Laptop gaming giá tốt</h2>
+                    <p>RTX 3050 – RTX 4060, màn 144Hz. Giảm đến 15%, trả tiền khi nhận hàng.</p>
+                    <a href="/products.html?category=laptop&sort=price_asc" class="btn">Xem ngay</a>
+                </div>
+                <div class="hero-side">
+                    <a class="banner banner-blue" href="/products.html?category=man-hinh">
+                        <h2>Màn hình 2K 165Hz</h2>
+                        <p>Chơi game mượt, làm việc rộng rãi</p>
+                    </a>
+                    <a class="banner banner-dark" href="/products.html?category=vga">
+                        <h2>Card đồ hoạ RTX</h2>
+                        <p>Nâng cấp PC cho mùa game mới</p>
+                    </a>
+                </div>
             </div>
+
+            <div class="category-tiles" id="category-tiles"></div>
+
+            <section class="section">
+                <div class="section-head">
+                    <h2>Đang giảm giá</h2>
+                    <a href="/products.html">Xem tất cả ›</a>
+                </div>
+                <div class="product-grid" id="on-sale"></div>
+            </section>
+
+            <section class="section">
+                <div class="section-head">
+                    <h2>Sản phẩm mới</h2>
+                    <a href="/products.html?sort=newest">Xem tất cả ›</a>
+                </div>
+                <div class="product-grid" id="newest"></div>
+            </section>
         </div>
     </main>
 
@@ -27,15 +57,21 @@
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>
     <script>
-        // Gọi một đường dẫn không tồn tại để thấy cả chuỗi xử lý lỗi:
-        // server trả 404 + { "message": ... } → api() hiện thông báo đỏ.
-        document.getElementById('test-error').addEventListener('click', async () => {
-            try {
-                await api('GET', '/api/khong-ton-tai');
-            } catch (e) {
-                console.log('Lỗi đã bắt được:', e.status, e.message);
-            }
-        });
+        async function loadHome() {
+            // Ô danh mục: dùng lại danh sách header đã tải (getCategories chỉ gọi server một lần)
+            const categories = await getCategories();
+            document.getElementById('category-tiles').innerHTML = categories.map(c => `
+                <a class="category-tile" href="/products.html?category=${encodeURIComponent(c.slug)}">
+                    ${escapeHtml(c.name)}
+                </a>`).join('');
+
+            // Hai khối sản phẩm lấy trong MỘT lần gọi API
+            const data = await api('GET', '/api/products/featured');
+            document.getElementById('on-sale').innerHTML = data.onSale.map(renderProductCard).join('');
+            document.getElementById('newest').innerHTML = data.newest.map(renderProductCard).join('');
+        }
+
+        loadHome();
     </script>
 </body>
 </html>

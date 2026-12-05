@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản phẩm – PC SHOP</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <main class="page">
+        <div class="container">
+            <nav class="breadcrumb" id="breadcrumb"></nav>
+
+            <div class="listing">
+                <!-- Cột lọc bên trái -->
+                <aside class="filters card">
+                  <!-- <details>: trên điện thoại bấm "Bộ lọc" để mở/gập; máy tính luôn mở (xem cuối file) -->
+                  <details id="filter-box">
+                    <summary class="filter-summary">Bộ lọc</summary>
+                    <div class="filter-group">
+                        <h3>Hãng</h3>
+                        <div id="brand-filter"></div>
+                    </div>
+                    <div class="filter-group">
+                        <h3>Khoảng giá</h3>
+                        <div id="price-presets"></div>
+                        <form class="price-range" id="price-form">
+                            <input type="number" class="form-control" id="min-input" placeholder="Từ" min="0" step="0.1">
+                            <span>–</span>
+                            <input type="number" class="form-control" id="max-input" placeholder="Đến" min="0" step="0.1">
+                            <button class="btn btn-sm" type="submit">OK</button>
+                        </form>
+                        <p class="muted" style="font-size:12px;margin:6px 0 0">Đơn vị: triệu đồng</p>
+                    </div>
+                    <div class="filter-group">
+                        <a href="#" id="clear-filters" class="btn btn-sm btn-block">Xoá bộ lọc</a>
+                    </div>
+                  </details>
+                </aside>
+
+                <!-- Phần chính: tiêu đề, sắp xếp, lưới sản phẩm, phân trang -->
+                <section>
+                    <div class="listing-head">
+                        <div>
+                            <h1 id="title">Sản phẩm</h1>
+                            <span class="muted" id="count"></span>
+                        </div>
+                        <select class="form-control" id="sort" aria-label="Sắp xếp">
+                            <option value="newest">Mới nhất</option>
+                            <option value="price_asc">Giá tăng dần</option>
+                            <option value="price_desc">Giá giảm dần</option>
+                        </select>
+                    </div>
+                    <div class="product-grid" id="grid"></div>
+                    <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script>
+        /*
+         * Cách trang này giữ "trạng thái lọc": mọi lựa chọn nằm trên ĐƯỜNG DẪN
+         *   /products.html?category=laptop&brand=1&minPrice=15000000&sort=price_asc&page=2
+         * Đổi một lựa chọn = mở lại trang với đường dẫn mới. Nhờ vậy bấm Back vẫn đúng,
+         * và gửi đường dẫn cho người khác thì họ thấy y hệt kết quả lọc.
+         */
+        const params = new URLSearchParams(location.search);
+        const MILLION = 1000000;
+
+        // Khoảng giá có sẵn, đơn vị đồng. null = không giới hạn phía đó.
+        const PRICE_PRESETS = [
+            { label: 'Dưới 2 triệu',   min: null,          max: 2 * MILLION },
+            { label: '2 – 5 triệu',    min: 2 * MILLION,   max: 5 * MILLION },
+            { label: '5 – 10 triệu',   min: 5 * MILLION,   max: 10 * MILLION },
+            { label: '10 – 15 triệu',  min: 10 * MILLION,  max: 15 * MILLION },
+            { label: '15 – 25 triệu',  min: 15 * MILLION,  max: 25 * MILLION },
+            { label: '25 – 35 triệu',  min: 25 * MILLION,  max: 35 * MILLION },
+            { label: 'Trên 35 triệu',  min: 35 * MILLION,  max: null },
+        ];
+
+        /** Đổi vài tham số rồi mở lại trang. Đổi bộ lọc thì luôn quay về trang 1. */
+        function goWith(changes, keepPage = false) {
+            const next = new URLSearchParams(params);
+            for (const [key, value] of Object.entries(changes)) {
+                next.delete(key);
+                const values = Array.isArray(value) ? value : [value];
+                values.filter(v => v !== null && v !== undefined && v !== '')
+                      .forEach(v => next.append(key, v));
+            }
+            if (!keepPage) next.delete('page');
+            location.search = next.toString();
+        }
+
+        /* ---------------------------------------------------- tiêu đề + đường dẫn trang */
+        async function renderTitle() {
+            const slug = params.get('category');
+            const q = params.get('q');
+            const categories = await getCategories();
+            const category = categories.find(c => c.slug === slug);
+
+            let title = category ? category.name : 'Tất cả sản phẩm';
+            if (q) title = category ? `${category.name}: "${q}"` : `Kết quả tìm kiếm "${q}"`;
+            document.getElementById('title').textContent = title;
+            document.title = `${title} – PC SHOP`;
+
+            document.getElementById('breadcrumb').innerHTML = `
+                <a href="/">Trang chủ</a><span class="sep">/</span>
+                <span>${escapeHtml(category ? category.name : 'Sản phẩm')}</span>`;
+        }
+
+        /* ---------------------------------------------------- cột lọc */
+        async function renderBrandFilter() {
+            const slug = params.get('category');
+            const url = slug ? `/api/brands?category=${encodeURIComponent(slug)}` : '/api/brands';
+            const brands = await api('GET', url, undefined, { silent: true }).catch(() => []);
+            const selected = params.getAll('brand');   // ?brand=1&brand=2 → ["1", "2"]
+
+            const box = document.getElementById('brand-filter');
+            box.innerHTML = brands.map(b => `
+                <label class="check">
+                    <input type="checkbox" value="${b.id}" ${selected.includes(String(b.id)) ? 'checked' : ''}>
+                    ${escapeHtml(b.name)}
+                </label>`).join('') || '<p class="muted">Không có hãng nào</p>';
+
+            // Tick / bỏ tick bất kỳ ô nào: lấy lại toàn bộ các ô đang tick rồi lọc lại
+            box.addEventListener('change', () => {
+                const ids = [...box.querySelectorAll('input:checked')].map(input => input.value);
+                goWith({ brand: ids });
+            });
+        }
+
+        function renderPriceFilter() {
+            const min = params.get('minPrice');
+            const max = params.get('maxPrice');
+            const box = document.getElementById('price-presets');
+
+            box.innerHTML = PRICE_PRESETS.map((p, i) => {
+                const checked = String(p.min ?? '') === (min ?? '') && String(p.max ?? '') === (max ?? '')
+                                && (min || max);
+                return `
+                    <label class="check">
+                        <input type="radio" name="price" value="${i}" ${checked ? 'checked' : ''}>
+                        ${p.label}
+                    </label>`;
+            }).join('');
+
+            box.addEventListener('change', e => {
+                const preset = PRICE_PRESETS[e.target.value];
+                goWith({ minPrice: preset.min, maxPrice: preset.max });
+            });
+
+            // Ô tự nhập, tính bằng triệu: 15.5 → 15.500.000 đồng
+            const minInput = document.getElementById('min-input');
+            const maxInput = document.getElementById('max-input');
+            if (min) minInput.value = min / MILLION;
+            if (max) maxInput.value = max / MILLION;
+
+            document.getElementById('price-form').addEventListener('submit', e => {
+                e.preventDefault();   // không để form tự gửi đi, mình tự đổi đường dẫn
+                const toVnd = v => v === '' ? null : Math.round(Number(v) * MILLION);
+                goWith({ minPrice: toVnd(minInput.value), maxPrice: toVnd(maxInput.value) });
+            });
+        }
+
+        /* ---------------------------------------------------- sắp xếp */
+        function setupSort() {
+            const select = document.getElementById('sort');
+            select.value = params.get('sort') || 'newest';
+            select.addEventListener('change', () => goWith({ sort: select.value }));
+        }
+
+        /* ---------------------------------------------------- lưới sản phẩm + phân trang */
+        async function loadProducts() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '<p class="muted">Đang tải...</p>';
+
+            let data;
+            try {
+                // Gửi nguyên các tham số trên đường dẫn trang sang API: hai bên dùng chung tên
+                data = await api('GET', `/api/products?${params.toString()}`);
+            } catch {
+                grid.innerHTML = '';
+                return;           // api() đã hiện thông báo lỗi
+            }
+
+            document.getElementById('count').textContent = `${data.totalItems} sản phẩm`;
+
+            if (data.items.length === 0) {
+                grid.innerHTML = `
+                    <div class="card empty-state" style="grid-column: 1 / -1">
+                        <p>Không có sản phẩm nào phù hợp.</p>
+                        <a href="#" class="btn btn-primary" onclick="clearFilters(event)">Xoá bộ lọc</a>
+                    </div>`;
+            } else {
+                grid.innerHTML = data.items.map(renderProductCard).join('');
+            }
+            renderPagination(data.page, data.totalPages);
+        }
+
+        /** 1 … 4 5 [6] 7 8 … 20: luôn hiện trang đầu, trang cuối và 2 trang mỗi bên trang hiện tại. */
+        function renderPagination(current, total) {
+            const nav = document.getElementById('pagination');
+            if (total <= 1) {
+                nav.innerHTML = '';
+                return;
+            }
+            const link = (page, text = page) => {
+                const p = new URLSearchParams(params);
+                p.set('page', page);
+                return `<a href="?${p.toString()}">${text}</a>`;
+            };
+
+            let html = current > 1 ? link(current - 1, '‹') : '';
+            for (let page = 1; page <= total; page++) {
+                if (page === 1 || page === total || Math.abs(page - current) <= 2) {
+                    html += page === current ? `<span class="current">${page}</span>` : link(page);
+                } else if (Math.abs(page - current) === 3) {
+                    html += '<span class="dots">…</span>';
+                }
+            }
+            html += current < total ? link(current + 1, '›') : '';
+            nav.innerHTML = html;
+        }
+
+        /** Bỏ hãng, giá, trang; giữ danh mục và từ khoá đang xem. */
+        function clearFilters(e) {
+            e.preventDefault();
+            goWith({ brand: [], minPrice: null, maxPrice: null, sort: null });
+        }
+        document.getElementById('clear-filters').addEventListener('click', clearFilters);
+
+        // Màn hình rộng (máy tính): mở sẵn cột lọc. Điện thoại: gập lại cho đỡ chiếm chỗ.
+        document.getElementById('filter-box').open = window.matchMedia('(min-width: 901px)').matches;
+
+        renderTitle();
+        renderBrandFilter();
+        renderPriceFilter();
+        setupSort();
+        loadProducts();
+    </script>
+</body>
+</html>
