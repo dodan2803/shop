@@ -411,6 +411,57 @@
     white-space: pre-line;             /* giữ xuống dòng admin gõ trong mô tả */
 }
 
+/* ---------------------------------------------------------- đăng nhập, đăng ký */
+.auth-box {
+    max-width: 440px;
+    margin: 24px auto;
+    padding: 28px;
+}
+
+.auth-box h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.auth-box .btn-primary {
+    padding: 11px 18px;
+    font-size: 15px;
+}
+
+.auth-switch {
+    text-align: center;
+    margin: 16px 0 0;
+    font-size: 14px;
+}
+
+.auth-switch a,
+.link {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.form-error {
+    background: #fee2e2;
+    color: var(--danger);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.demo-accounts {
+    margin-top: 18px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.demo-accounts code {
+    color: var(--text);
+}
+
 /* ---------------------------------------------------------- màn hình hẹp */
 @media (min-width: 901px) {
     .filter-summary {

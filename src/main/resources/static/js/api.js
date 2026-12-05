@@ -6,6 +6,7 @@
      getCurrentUser()                 ai đang đăng nhập (null nếu chưa)
      getCategories()                  danh sách danh mục (chỉ gọi server một lần)
      getParam(name)                   đọc tham số trên đường dẫn (?q=asus)
+     getSafeNext()                    trang cần quay lại sau khi đăng nhập (?next=...)
      requireLogin() / requireAdmin()  chặn trang nếu chưa đăng nhập / không phải admin
      showToast(message, type)         hiện thông báo nổi góc phải
      formatPrice(number)              25990000 → "25.990.000₫"
@@ -118,6 +119,20 @@ async function requireAdmin() {
         return new Promise(() => {});
     }
     return user;
+}
+
+/**
+ * Trang cần quay lại sau khi đăng nhập/đăng ký, lấy từ ?next=... trên đường dẫn.
+ * Chỉ nhận đường dẫn TRONG web này (bắt đầu bằng một dấu "/"). Nếu không kiểm tra,
+ * kẻ xấu gửi link login.html?next=https://web-gia-mao.com là đăng nhập xong người dùng
+ * bị đưa sang trang lừa đảo.
+ */
+function getSafeNext() {
+    const next = getParam('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+        return next;
+    }
+    return null;
 }
 
 /** Đăng xuất rồi về trang chủ. */

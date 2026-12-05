@@ -77,9 +77,12 @@ async function renderUserArea() {
     const user = await getCurrentUser();
 
     if (!user) {
+        // Đăng nhập xong thì quay lại đúng trang đang xem (trừ khi đang ở chính trang đăng nhập/đăng ký)
+        const onAuthPage = ['/login.html', '/register.html'].includes(location.pathname);
+        const next = onAuthPage ? '' : `?next=${encodeURIComponent(location.pathname + location.search)}`;
         area.innerHTML = `
-            <a href="/login.html" class="header-link">${ICON_USER}<span class="label">Đăng nhập</span></a>
-            <a href="/register.html" class="header-link"><span class="label">Đăng ký</span></a>`;
+            <a href="/login.html${next}" class="header-link">${ICON_USER}<span class="label">Đăng nhập</span></a>
+            <a href="/register.html${next}" class="header-link"><span class="label">Đăng ký</span></a>`;
         return;
     }
 
