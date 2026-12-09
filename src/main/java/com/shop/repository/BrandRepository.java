@@ -15,6 +15,10 @@ public interface BrandRepository extends JpaRepository<Brand, Long> {
 
     List<Brand> findAllByOrderByNameAsc();
 
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Long id);
+
     /**
      * Các hãng có ít nhất một sản phẩm ĐANG BÁN trong danh mục này.
      * Dùng cho cột lọc: trang Laptop không hiện Intel, Kingston...

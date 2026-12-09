@@ -7,7 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * Tạo một bộ mã hoá BCrypt dùng chung cho cả project.
- * Lớp nào cần (AuthService, đổi mật khẩu của Người 3...) chỉ việc nhận PasswordEncoder qua constructor.
+ * Lớp nào cần (AuthService, đổi mật khẩu...) chỉ việc nhận PasswordEncoder qua constructor.
  */
 @Configuration
 public class PasswordConfig {

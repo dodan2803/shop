@@ -57,7 +57,7 @@ public class Product {
     @Column(length = 255)
     private String thumbnail;
 
-    /** false = đã ẩn: khách không thấy, nhưng đơn hàng cũ vẫn trỏ tới được. */
+    /** false = đã ẩn: khách không thấy, nhưng dữ liệu vẫn còn để bán lại sau. */
     @Column(nullable = false)
     private boolean active = true;
 

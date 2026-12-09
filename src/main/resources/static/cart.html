@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng – PC SHOP</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <main class="page">
+        <div class="container">
+            <h1 class="page-title">Giỏ hàng</h1>
+            <div id="cart"><p class="muted">Đang tải...</p></div>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script>
+        const box = document.getElementById('cart');
+
+        /**
+         * Vẽ lại toàn bộ giỏ từ dữ liệu server trả về.
+         * Mọi API giỏ (thêm, đổi số lượng, xoá) đều trả lại CẢ GIỎ MỚI,
+         * nên sau mỗi thao tác chỉ việc gọi lại hàm này, không phải tự cộng trừ tiền ở trình duyệt.
+         */
+        function renderCart(cart) {
+            updateCartBadge(cart.totalQuantity);
+
+            if (cart.items.length === 0) {
+                box.innerHTML = `
+                    <div class="card empty-state">
+                        <p>Giỏ hàng của bạn đang trống.</p>
+                        <a href="/" class="btn btn-primary">Tiếp tục mua sắm</a>
+                    </div>`;
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="two-col">
+                    <div class="card" style="padding:0; overflow-x:auto">
+                        <table class="table cart-table">
+                            <thead>
+                                <tr><th>Sản phẩm</th><th class="col-unit">Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr>
+                            </thead>
+                            <tbody>${cart.items.map(renderRow).join('')}</tbody>
+                        </table>
+                    </div>
+
+                    <aside class="card summary">
+                        <div class="summary-row"><span>Số lượng</span><span>${cart.totalQuantity} sản phẩm</span></div>
+                        <div class="summary-row summary-total">
+                            <span>Tổng cộng</span><span class="price">${formatPrice(cart.totalAmount)}</span>
+                        </div>
+                        <a href="/" class="btn btn-primary btn-block">Tiếp tục mua sắm</a>
+                    </aside>
+                </div>`;
+        }
+
+        function renderRow(item) {
+            const onSale = item.unitPrice < item.originalPrice;
+            return `
+                <tr data-id="${item.productId}">
+                    <td>
+                        <div class="cart-product">
+                            <img src="${escapeHtml(item.thumbnail || '/images/no-image.svg')}" alt="">
+                            <div>
+                                <a href="/product.html?id=${item.productId}">${escapeHtml(item.name)}</a>
+                                ${item.problem ? `<div class="item-problem">${escapeHtml(item.problem)}</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="col-unit">
+                        <div class="price">${formatPrice(item.unitPrice)}</div>
+                        ${onSale ? `<div class="price-old" style="margin:0">${formatPrice(item.originalPrice)}</div>` : ''}
+                    </td>
+                    <td>
+                        <div class="qty qty-sm">
+                            <button type="button" data-action="minus" aria-label="Bớt">−</button>
+                            <input type="number" value="${item.quantity}" min="1" data-action="set" aria-label="Số lượng">
+                            <button type="button" data-action="plus" aria-label="Thêm">+</button>
+                        </div>
+                    </td>
+                    <td class="price">${formatPrice(item.lineTotal)}</td>
+                    <td><button type="button" class="btn btn-sm btn-danger" data-action="remove">Xoá</button></td>
+                </tr>`;
+        }
+
+        /** Gửi số lượng mới lên server. Server kiểm tra tồn kho; sai thì api() báo lỗi và ta tải lại giỏ. */
+        async function setQuantity(productId, quantity) {
+            if (quantity < 1) return removeItem(productId);
+            try {
+                renderCart(await api('PUT', `/api/cart/items/${productId}`, { quantity }));
+            } catch {
+                renderCart(await api('GET', '/api/cart'));   // trả ô số lượng về đúng giá trị cũ
+            }
+        }
+
+        async function removeItem(productId) {
+            renderCart(await api('DELETE', `/api/cart/items/${productId}`));
+        }
+
+        /*
+         * Một bộ lắng nghe cho cả bảng (event delegation): bấm nút nào thì đọc data-action của nút đó.
+         * Không gắn sự kiện riêng cho từng nút, vì bảng được vẽ lại sau mỗi lần sửa.
+         */
+        box.addEventListener('click', e => {
+            const button = e.target.closest('button[data-action]');
+            if (!button) return;
+            const row = button.closest('tr');
+            const id = row.dataset.id;
+            const current = Number(row.querySelector('input').value);
+
+            if (button.dataset.action === 'plus') setQuantity(id, current + 1);
+            if (button.dataset.action === 'minus') setQuantity(id, current - 1);
+            if (button.dataset.action === 'remove') removeItem(id);
+        });
+
+        // Gõ số trực tiếp vào ô rồi rời ô (hoặc Enter)
+        box.addEventListener('change', e => {
+            if (e.target.dataset.action !== 'set') return;
+            const id = e.target.closest('tr').dataset.id;
+            setQuantity(id, Math.floor(Number(e.target.value) || 1));
+        });
+
+        (async () => {
+            await requireLogin();
+            renderCart(await api('GET', '/api/cart'));
+        })();
+    </script>
+</body>
+</html>

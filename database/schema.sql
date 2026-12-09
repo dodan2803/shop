@@ -1,9 +1,8 @@
 -- =====================================================================
--- schema.sql: tạo lại TOÀN BỘ database shop_db (9 bảng).
+-- schema.sql: tạo lại TOÀN BỘ database shop_db (7 bảng).
 -- Chạy file này sẽ XOÁ shop_db cũ trên máy bạn, rồi tạo mới từ đầu.
 -- Chạy xong thì chạy tiếp seed.sql để có dữ liệu mẫu.
 --
--- Chỉ Người 1 sửa file này. Cần thêm bảng/cột: nhắn nhóm trước.
 -- Quy ước: bảng và cột snake_case; tiền lưu BIGINT, đơn vị đồng.
 -- =====================================================================
 
@@ -23,7 +22,7 @@ USE shop_db;
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------------
--- 1. users: khách hàng và admin
+-- 1. users: khách hàng
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id            BIGINT       NOT NULL AUTO_INCREMENT,
@@ -31,8 +30,6 @@ CREATE TABLE users (
     email         VARCHAR(100) NOT NULL,
     password_hash VARCHAR(100) NOT NULL,          -- chỉ lưu bản BCrypt (60 ký tự), không lưu mật khẩu gốc
     phone         VARCHAR(20)  NULL,
-    role          ENUM('CUSTOMER', 'ADMIN') NOT NULL DEFAULT 'CUSTOMER',
-    locked        BIT(1)       NOT NULL DEFAULT b'0',   -- 1 = bị khoá, không đăng nhập được
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uk_users_email (email)
@@ -126,42 +123,4 @@ CREATE TABLE cart_items (
     CONSTRAINT fk_cart_items_user    FOREIGN KEY (user_id)    REFERENCES users (id)    ON DELETE CASCADE,
     CONSTRAINT fk_cart_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
     CONSTRAINT ck_cart_items_quantity CHECK (quantity > 0)
-);
-
--- ---------------------------------------------------------------------
--- 8. orders
--- ---------------------------------------------------------------------
-CREATE TABLE orders (
-    id            BIGINT       NOT NULL AUTO_INCREMENT,
-    user_id       BIGINT       NOT NULL,
-    receiver_name VARCHAR(100) NOT NULL,
-    phone         VARCHAR(20)  NOT NULL,
-    address       VARCHAR(255) NOT NULL,
-    note          VARCHAR(500) NULL,
-    total_amount  BIGINT       NOT NULL,          -- server tự tính, không tin số từ trình duyệt
-    status        ENUM('PENDING', 'SHIPPING', 'DELIVERED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
-    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_orders_status (status),
-    KEY idx_orders_created_at (created_at),
-    -- RESTRICT: người dùng đã có đơn thì không xoá được (admin chỉ khoá tài khoản)
-    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
-    CONSTRAINT ck_orders_total CHECK (total_amount >= 0)
-);
-
--- ---------------------------------------------------------------------
--- 9. order_items: lưu tên và giá LÚC MUA, vì sản phẩm có thể đổi giá hoặc bị ẩn sau này
--- ---------------------------------------------------------------------
-CREATE TABLE order_items (
-    id           BIGINT       NOT NULL AUTO_INCREMENT,
-    order_id     BIGINT       NOT NULL,
-    product_id   BIGINT       NOT NULL,
-    product_name VARCHAR(255) NOT NULL,
-    unit_price   BIGINT       NOT NULL,
-    quantity     INT          NOT NULL,
-    PRIMARY KEY (id),
-    CONSTRAINT fk_order_items_order   FOREIGN KEY (order_id)   REFERENCES orders (id)   ON DELETE CASCADE,
-    CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT,
-    CONSTRAINT ck_order_items_price    CHECK (unit_price > 0),
-    CONSTRAINT ck_order_items_quantity CHECK (quantity > 0)
 );

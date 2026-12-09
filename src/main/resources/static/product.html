@@ -93,7 +93,7 @@
 
                         <ul class="perks">
                             <li>✔ Hàng chính hãng, bảo hành theo hãng</li>
-                            <li>✔ Thanh toán khi nhận hàng (COD)</li>
+                            <li>✔ Tư vấn miễn phí qua hotline 1900 0000</li>
                             <li>✔ Đổi trả trong 7 ngày nếu lỗi do nhà sản xuất</li>
                         </ul>
                     </div>
@@ -116,10 +116,16 @@
 
             setupGallery();
             setupQuantity(p.stock);
-            document.getElementById('add-to-cart').addEventListener('click', () => {
-                const quantity = Number(document.getElementById('qty').value);
-                // Bước 4 (giỏ hàng) thay dòng này bằng lời gọi POST /api/cart/items
-                showToast(`Giỏ hàng làm ở bước 4 (đã chọn ${quantity} sản phẩm)`);
+            document.getElementById('add-to-cart').addEventListener('click', async e => {
+                const button = e.currentTarget;
+                button.disabled = true;      // chống bấm liên tục thêm nhiều lần
+                try {
+                    await addToCart(p.id, Number(document.getElementById('qty').value));
+                } catch {
+                    // api() đã hiện thông báo lỗi (ví dụ vượt tồn kho)
+                } finally {
+                    button.disabled = false;
+                }
             });
         }
 

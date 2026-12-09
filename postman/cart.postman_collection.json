@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Shop - Giỏ hàng",
+    "description": "Cần đăng nhập trước (ví dụ an@example.com / Khach@123). Postman tự giữ cookie JSESSIONID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Đăng nhập khách An",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"an@example.com\",\n  \"password\": \"Khach@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Xem giỏ",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/cart"
+      }
+    },
+    {
+      "name": "Thêm sản phẩm 1 vào giỏ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/cart/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Thêm kèm giá giả (server bỏ qua price)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/cart/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 23,\n  \"quantity\": 2,\n  \"price\": 1000\n}"
+        }
+      }
+    },
+    {
+      "name": "Đổi số lượng sản phẩm 23 thành 3",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/cart/items/23",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}"
+        }
+      }
+    },
+    {
+      "name": "Lỗi: vượt tồn kho (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/cart/items/23",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 99\n}"
+        }
+      }
+    },
+    {
+      "name": "Xoá sản phẩm 23 khỏi giỏ",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/cart/items/23"
+      }
+    }
+  ]
+}

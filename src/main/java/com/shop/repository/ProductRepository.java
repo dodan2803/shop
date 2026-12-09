@@ -35,4 +35,9 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
             ORDER BY (p.price - p.salePrice) * 1.0 / p.price DESC, p.id DESC
             """)
     List<Product> findOnSale(Limit limit);
+
+    /** Số sản phẩm (kể cả đã ẩn) thuộc danh mục / hãng: > 0 thì không cho xoá danh mục / hãng đó. */
+    long countByCategoryId(Long categoryId);
+
+    long countByBrandId(Long brandId);
 }

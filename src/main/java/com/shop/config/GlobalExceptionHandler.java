@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.lang.reflect.RecordComponent;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
 /**
  * Bắt mọi lỗi ném ra từ Controller / Service / Interceptor và đổi thành JSON
  * { "message": "..." } kèm mã HTTP, đúng quy ước "lỗi trả { message }" của nhóm.
@@ -30,10 +35,25 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), ex.getMessage());
     }
 
-    /** Dữ liệu không qua được @Valid (@NotBlank, @Email...): trả câu báo lỗi của trường đầu tiên. */
+    /**
+     * Dữ liệu không qua được @Valid (@NotBlank, @Email...): trả câu báo lỗi của MỘT trường.
+     * Spring trả các lỗi theo thứ tự bất kỳ, nên ta tự chọn lỗi của trường khai báo TRƯỚC
+     * trong record (thường cũng là ô nằm trên cùng form): form trống thì báo "nhập tên" trước "chọn hãng".
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<MessageResponse> handleValidation(MethodArgumentNotValidException ex) {
-        FieldError first = ex.getBindingResult().getFieldError();
+        Class<?> type = ex.getParameter().getParameterType();
+        List<String> fieldOrder = type.isRecord()
+                ? Arrays.stream(type.getRecordComponents()).map(RecordComponent::getName).toList()
+                : List.of();
+
+        FieldError first = ex.getBindingResult().getFieldErrors().stream()
+                .min(Comparator.comparingInt(error -> {
+                    String field = error.getField().split("[.\\[]")[0];   // "specs[0].value" → "specs"
+                    int index = fieldOrder.indexOf(field);
+                    return index < 0 ? Integer.MAX_VALUE : index;
+                }))
+                .orElse(null);
         String message = first != null ? first.getDefaultMessage() : "Dữ liệu không hợp lệ";
         return build(HttpStatus.BAD_REQUEST, message);
     }
@@ -73,6 +93,7 @@ public class GlobalExceptionHandler {
             case 400 -> "Yêu cầu không hợp lệ";
             case 404 -> "Không tìm thấy";
             case 405 -> "Phương thức không được hỗ trợ";
+            case 409 -> "Dữ liệu bị trùng hoặc đang được sử dụng";
             case 415 -> "Kiểu dữ liệu gửi lên không được hỗ trợ";
             default -> "Có lỗi xảy ra";
         };

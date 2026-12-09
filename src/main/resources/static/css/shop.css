@@ -177,19 +177,7 @@
     height: 16px;
 }
 
-.price-range {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-}
 
-.price-range input {
-    width: 0;                          /* để flex tự chia đều hai ô */
-    flex: 1;
-    padding: 6px 8px;
-    font-size: 13px;
-}
 
 .listing-head {
     display: flex;
@@ -440,15 +428,6 @@
     font-weight: 600;
 }
 
-.form-error {
-    background: #fee2e2;
-    color: var(--danger);
-    border-radius: var(--radius);
-    padding: 10px 12px;
-    font-size: 14px;
-    margin-bottom: 14px;
-}
-
 .demo-accounts {
     margin-top: 18px;
     padding: 10px 12px;
@@ -460,6 +439,88 @@
 
 .demo-accounts code {
     color: var(--text);
+}
+
+/* ---------------------------------------------------------- giỏ hàng */
+.page-title {
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 340px;  /* bên trái nội dung, bên phải khung tổng tiền */
+    gap: 16px;
+    align-items: start;
+}
+
+.cart-table td {
+    vertical-align: middle;
+}
+
+.cart-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-product img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.cart-product a {
+    font-weight: 600;
+}
+
+.item-problem {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.qty-sm button {
+    width: 30px;
+    font-size: 16px;
+}
+
+.qty-sm input {
+    width: 44px;
+    font-size: 14px;
+    padding: 4px 0;
+}
+
+.summary {
+    position: sticky;
+    top: 120px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+}
+
+.summary-total {
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.summary-total .price {
+    font-size: 22px;
+}
+
+.summary .btn-primary {
+    margin-top: 14px;
+    padding: 12px;
+    font-size: 16px;
 }
 
 /* ---------------------------------------------------------- màn hình hẹp */
@@ -477,8 +538,42 @@
         grid-template-columns: 1fr;    /* xếp chồng thành một cột */
     }
 
-    .filters {
+    .filters,
+    .summary {
         position: static;
+    }
+
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+    /* Điện thoại: mỗi dòng giỏ thành một khối, tên sản phẩm ở trên,
+       số lượng – thành tiền – nút xoá ở dưới, không phải cuộn ngang */
+    .cart-table thead,
+    .cart-table .col-unit {
+        display: none;
+    }
+
+    .cart-table tr {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .cart-table td {
+        border: none;
+        padding: 0;
+    }
+
+    .cart-table td:first-child {
+        grid-column: 1 / -1;           /* ô sản phẩm chiếm cả hàng */
+    }
+
+    .cart-table td.price {
+        text-align: right;
     }
 
     .section .product-grid {

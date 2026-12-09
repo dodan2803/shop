@@ -7,7 +7,7 @@
      getCategories()                  danh sách danh mục (chỉ gọi server một lần)
      getParam(name)                   đọc tham số trên đường dẫn (?q=asus)
      getSafeNext()                    trang cần quay lại sau khi đăng nhập (?next=...)
-     requireLogin() / requireAdmin()  chặn trang nếu chưa đăng nhập / không phải admin
+     requireLogin()                   chặn trang nếu chưa đăng nhập
      showToast(message, type)         hiện thông báo nổi góc phải
      formatPrice(number)              25990000 → "25.990.000₫"
      escapeHtml(text)                 chống chèn mã HTML khi in dữ liệu ra trang
@@ -77,7 +77,7 @@ async function api(method, url, body, options = {}) {
 let currentUserPromise = null;
 
 /**
- * Người đang đăng nhập: { id, fullName, email, phone, role } hoặc null.
+ * Người đang đăng nhập: { id, fullName, email, phone } hoặc null.
  * Chỉ để GIAO DIỆN biết nên hiện gì. Việc chặn thật nằm ở server.
  */
 function getCurrentUser() {
@@ -94,7 +94,7 @@ function clearCurrentUser() {
 }
 
 /**
- * Trang bắt buộc đăng nhập (giỏ hàng, đơn hàng...). Đặt ở đầu code của trang:
+ * Trang bắt buộc đăng nhập (giỏ hàng, thông tin cá nhân...). Đặt ở đầu code của trang:
  *   const user = await requireLogin();
  * Chưa đăng nhập: chuyển sang trang đăng nhập, đăng nhập xong quay lại đúng trang này.
  */
@@ -104,19 +104,6 @@ async function requireLogin() {
         const next = encodeURIComponent(location.pathname + location.search);
         location.href = `/login.html?next=${next}`;
         return new Promise(() => {}); // dừng code phía sau trong lúc trình duyệt chuyển trang
-    }
-    return user;
-}
-
-/**
- * Trang quản trị. Không phải admin thì về trang chủ.
- * Chỉ cho đẹp: dù ai đó tắt JavaScript hay gõ thẳng API, interceptor ở server vẫn chặn.
- */
-async function requireAdmin() {
-    const user = await requireLogin();
-    if (user.role !== 'ADMIN') {
-        location.href = '/';
-        return new Promise(() => {});
     }
     return user;
 }

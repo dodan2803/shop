@@ -49,7 +49,6 @@ public class AuthService {
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.password())); // chỉ lưu bản mã hoá
         user.setPhone(blankToNull(request.phone()));
-        // Không đọc role từ request: người tự đăng ký luôn là CUSTOMER (giá trị mặc định trong User)
 
         try {
             return userRepository.save(user);
@@ -65,21 +64,17 @@ public class AuthService {
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không đúng"));
 
-        if (user.isLocked()) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "Tài khoản của bạn đã bị khoá");
-        }
         return user;
     }
 
     /**
-     * Người đang đăng nhập, đọc lại từ CSDL ở mỗi lần gọi.
-     * Rỗng nếu chưa đăng nhập, hoặc tài khoản vừa bị admin khoá (khoá là có hiệu lực ngay).
+     * Người đang đăng nhập, đọc lại từ CSDL ở mỗi lần gọi. Rỗng nếu chưa đăng nhập.
      */
     public Optional<User> findCurrentUser(HttpSession session) {
         if (session == null || !(session.getAttribute(SESSION_USER_ID) instanceof Long userId)) {
             return Optional.empty();
         }
-        return userRepository.findById(userId).filter(user -> !user.isLocked());
+        return userRepository.findById(userId);
     }
 
     /** Như findCurrentUser nhưng bắt buộc phải có: chưa đăng nhập thì trả lỗi 401. */

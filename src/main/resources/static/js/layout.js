@@ -87,12 +87,11 @@ async function renderUserArea() {
     }
 
     area.innerHTML = `
-        ${user.role === 'ADMIN' ? '<a href="/admin/dashboard.html" class="header-link"><span class="label">Quản trị</span></a>' : ''}
-        <a href="/orders.html" class="header-link"><span class="label">Đơn hàng</span></a>
         <a href="/profile.html" class="header-link">${ICON_USER}<span class="label">${escapeHtml(user.fullName)}</span></a>
         <button type="button" class="header-link" id="logout-btn">Đăng xuất</button>`;
 
     document.getElementById('logout-btn').addEventListener('click', logout);
+    refreshCartBadge();
 }
 
 /**
@@ -133,6 +132,31 @@ function renderProductCard(product) {
         </a>`;
 }
 
+/** Hỏi server giỏ hiện có bao nhiêu món rồi cập nhật số trên biểu tượng giỏ. */
+async function refreshCartBadge() {
+    try {
+        const cart = await api('GET', '/api/cart', undefined, { silent: true });
+        updateCartBadge(cart.totalQuantity);
+    } catch {
+        updateCartBadge(0);
+    }
+}
+
+/**
+ * Nút "Thêm vào giỏ". Chưa đăng nhập thì đưa sang trang đăng nhập rồi quay lại.
+ * Chỉ gửi productId và quantity: giá do server tự lấy từ CSDL.
+ */
+async function addToCart(productId, quantity = 1) {
+    const user = await getCurrentUser();
+    if (!user) {
+        location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+        return;
+    }
+    const cart = await api('POST', '/api/cart/items', { productId, quantity });  // lỗi (hết hàng...) api() tự báo
+    updateCartBadge(cart.totalQuantity);
+    showToast('Đã thêm vào giỏ hàng', 'success');
+}
+
 function renderFooter() {
     const holder = document.getElementById('site-footer');
     if (!holder) return;
@@ -148,7 +172,7 @@ function renderFooter() {
                     </div>
                     <div>
                         <h4>Hỗ trợ khách hàng</h4>
-                        <p>Thanh toán khi nhận hàng</p>
+                        <p>Tư vấn cấu hình miễn phí</p>
                         <p>Giao hàng toàn quốc</p>
                         <p>Đổi trả trong 7 ngày</p>
                     </div>

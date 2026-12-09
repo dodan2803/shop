@@ -2,8 +2,6 @@ package com.shop.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,7 +10,7 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Bảng users: khách hàng và admin. */
+/** Bảng users: khách hàng. */
 @Entity
 @Table(name = "users")
 public class User {
@@ -33,14 +31,6 @@ public class User {
 
     @Column(length = 20)
     private String phone;
-
-    /** STRING: lưu chữ "ADMIN"/"CUSTOMER" vào cột, không lưu số thứ tự 0/1. */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role = Role.CUSTOMER;
-
-    @Column(nullable = false)
-    private boolean locked = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -71,12 +61,6 @@ public class User {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
-
-    public Role getRole() { return role; }
-    public void setRole(Role role) { this.role = role; }
-
-    public boolean isLocked() { return locked; }
-    public void setLocked(boolean locked) { this.locked = locked; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

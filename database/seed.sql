@@ -2,7 +2,6 @@
 -- seed.sql: dữ liệu mẫu. Chạy SAU schema.sql (schema.sql xoá sạch dữ liệu cũ).
 --
 -- Tài khoản đăng nhập thử:
---   admin@shop.vn       / Admin@123   (ADMIN)
 --   an@example.com      / Khach@123   (khách)
 --   binh@example.com    / Khach@123   (khách)
 -- Mật khẩu chỉ lưu bản đã mã hoá BCrypt. Muốn đổi thì sinh hash mới bằng
@@ -14,7 +13,6 @@
 -- Dữ liệu có sẵn để thử các phép "Xong khi" trong doc kế hoạch:
 --   - Laptop ASUS giá 15–25 triệu: 3 máy (id 1, 2, 3), cùng nhiều máy ngoài khoảng đó
 --   - id 7 đã ẩn (active = 0), id 11 hết hàng (stock = 0)
---   - 7 đơn hàng mẫu đủ 4 trạng thái, đơn DELIVERED rải tháng 9–11/2026
 -- =====================================================================
 
 USE shop_db;
@@ -24,10 +22,9 @@ USE shop_db;
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------- users
-INSERT INTO users (id, full_name, email, password_hash, phone, role, locked, created_at) VALUES
-(1, 'Quản trị viên', 'admin@shop.vn', '$2a$10$IjZO3a4yjGCNj822lecrZOAx.xIbQZlf/Y8aZDxJinFAQ.jwneC1q', '0900000000', 'ADMIN', 0, '2026-06-01 08:00:00'),
-(2, 'Nguyễn Văn An', 'an@example.com', '$2a$10$w5yK6eRL/DYTyoLzOrqtIuWl7Ps8AXbm66bWH1Dvz88ujbxaWpz.K', '0901234567', 'CUSTOMER', 0, '2026-08-10 09:15:00'),
-(3, 'Trần Thị Bình', 'binh@example.com', '$2a$10$w5yK6eRL/DYTyoLzOrqtIuWl7Ps8AXbm66bWH1Dvz88ujbxaWpz.K', '0987654321', 'CUSTOMER', 0, '2026-09-02 20:30:00');
+INSERT INTO users (id, full_name, email, password_hash, phone, created_at) VALUES
+(2, 'Nguyễn Văn An', 'an@example.com', '$2a$10$w5yK6eRL/DYTyoLzOrqtIuWl7Ps8AXbm66bWH1Dvz88ujbxaWpz.K', '0901234567', '2026-08-10 09:15:00'),
+(3, 'Trần Thị Bình', 'binh@example.com', '$2a$10$w5yK6eRL/DYTyoLzOrqtIuWl7Ps8AXbm66bWH1Dvz88ujbxaWpz.K', '0987654321', '2026-09-02 20:30:00');
 
 -- ----------------------------------------------------------- categories
 INSERT INTO categories (id, name, slug) VALUES
@@ -438,27 +435,3 @@ INSERT INTO product_specs (product_id, name, value, sort_order) VALUES
 (41, 'Switch', 'Cherry MX Red', 2),
 (41, 'Kết nối', 'Có dây USB-C', 3),
 (41, 'Đèn nền', 'RGB từng phím', 4);
-
--- ------------------------------------------------------- orders (đơn mẫu)
--- total_amount = tổng (unit_price x quantity) của order_items cùng đơn
-INSERT INTO orders (id, user_id, receiver_name, phone, address, note, total_amount, status, created_at) VALUES
-(1, 2, 'Nguyễn Văn An', '0901234567', '12 Nguyễn Trãi, Thanh Xuân, Hà Nội', NULL, 7870000, 'DELIVERED', '2026-09-15 10:20:00'),
-(2, 2, 'Nguyễn Văn An', '0901234567', '12 Nguyễn Trãi, Thanh Xuân, Hà Nội', NULL, 19490000, 'DELIVERED', '2026-10-08 19:45:00'),
-(3, 3, 'Trần Thị Bình', '0987654321', '45 Lê Lợi, Quận 1, TP. Hồ Chí Minh', NULL, 9670000, 'DELIVERED', '2026-10-21 08:30:00'),
-(4, 3, 'Trần Thị Bình', '0987654321', '45 Lê Lợi, Quận 1, TP. Hồ Chí Minh', NULL, 10480000, 'DELIVERED', '2026-11-12 14:10:00'),
-(5, 2, 'Nguyễn Văn An', '0901234567', '12 Nguyễn Trãi, Thanh Xuân, Hà Nội', NULL, 7990000, 'SHIPPING', '2026-11-28 21:05:00'),
-(6, 3, 'Trần Thị Bình', '0987654321', '45 Lê Lợi, Quận 1, TP. Hồ Chí Minh', NULL, 24280000, 'PENDING', '2026-12-01 09:00:00'),
-(7, 2, 'Nguyễn Văn An', '0901234567', '12 Nguyễn Trãi, Thanh Xuân, Hà Nội', NULL, 3590000, 'CANCELLED', '2026-12-02 16:40:00');
-
-INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity) VALUES
-(1, 24, 'CPU Intel Core i5-14400F', 4490000, 1),
-(1, 33, 'RAM Kingston Fury Beast 16GB DDR5 5600MHz', 1690000, 2),
-(2, 1, 'Laptop ASUS TUF Gaming F15 FX507ZC4', 19490000, 1),
-(3, 17, 'Màn hình ASUS TUF Gaming VG249Q3A 24 inch', 3190000, 2),
-(3, 39, 'Chuột không dây Logitech G Pro X Superlight 2', 3290000, 1),
-(4, 28, 'Card màn hình ASUS Dual GeForce RTX 4060 OC 8GB', 7990000, 1),
-(4, 35, 'SSD Samsung 990 EVO 1TB NVMe', 2490000, 1),
-(5, 19, 'Màn hình LG UltraGear 27GR75Q 27 inch', 7990000, 1),
-(6, 6, 'Laptop Acer Nitro V 15 ANV15-51', 20990000, 1),
-(6, 39, 'Chuột không dây Logitech G Pro X Superlight 2', 3290000, 1),
-(7, 41, 'Bàn phím cơ Corsair K70 RGB Pro', 3590000, 1);

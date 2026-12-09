@@ -26,20 +26,18 @@ public class ProductController {
     }
 
     /**
-     * GET /api/products?category=laptop&brand=1&brand=2&minPrice=...&maxPrice=...&q=...&sort=price_asc&page=1
+     * GET /api/products?category=laptop&brand=1&brand=2&q=...&page=1
      * required = false: không có tham số thì Spring truyền null. Gửi chữ vào chỗ cần số
-     * (minPrice=abc) thì GlobalExceptionHandler trả 400 "Tham số 'minPrice' không hợp lệ".
+     * (page=abc) thì GlobalExceptionHandler trả 400 "Tham số 'page' không hợp lệ".
      */
     @GetMapping
     public PageResponse<ProductCardResponse> search(
             @RequestParam(required = false) String category,
             @RequestParam(name = "brand", required = false) List<Long> brandIds,
-            @RequestParam(required = false) Long minPrice,
-            @RequestParam(required = false) Long maxPrice,
             @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(defaultValue = "1") int page) {
-        return productService.search(new ProductFilter(category, brandIds, minPrice, maxPrice, q, sort, page));
+        return productService.search(new ProductFilter(category, brandIds, q, sort, page));
     }
 
     /** Trang chủ: khối "Đang giảm giá" và "Sản phẩm mới". */

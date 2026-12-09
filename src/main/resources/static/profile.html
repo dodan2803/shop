@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin cá nhân – PC SHOP</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <main class="page">
+        <div class="container narrow">
+            <h1 class="page-title">Thông tin cá nhân</h1>
+
+            <section class="card">
+                <h2>Thông tin</h2>
+                <form id="profile-form" class="stack-form">
+                    <label>Email
+                        <input type="email" class="form-control" id="email" disabled>
+                    </label>
+                    <label>Họ tên
+                        <input type="text" class="form-control" name="fullName" maxlength="100" required>
+                    </label>
+                    <label>Số điện thoại
+                        <input type="tel" class="form-control" name="phone" placeholder="0901234567" maxlength="10">
+                    </label>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Đổi mật khẩu</h2>
+                <form id="password-form" class="stack-form">
+                    <label>Mật khẩu hiện tại
+                        <input type="password" class="form-control" name="oldPassword" autocomplete="current-password" required>
+                    </label>
+                    <label>Mật khẩu mới (6–72 ký tự)
+                        <input type="password" class="form-control" name="newPassword" autocomplete="new-password" minlength="6" maxlength="72" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script>
+        (async () => {
+            await requireLogin();
+            const user = await api('GET', '/api/users/me');
+            const form = document.getElementById('profile-form');
+            document.getElementById('email').value = user.email;
+            form.elements.namedItem('fullName').value = user.fullName;
+            form.elements.namedItem('phone').value = user.phone || '';
+        })();
+
+        document.getElementById('profile-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = e.target;
+            try {
+                const updated = await api('PUT', '/api/users/me', {
+                    fullName: f.elements.namedItem('fullName').value,
+                    phone: f.elements.namedItem('phone').value,
+                });
+                f.elements.namedItem('fullName').value = updated.fullName;
+                f.elements.namedItem('phone').value = updated.phone || '';
+                showToast('Đã lưu thông tin', 'success');
+                // Tên trên header lấy từ cache getCurrentUser: tải lại trang để cập nhật
+                setTimeout(() => location.reload(), 600);
+            } catch { /* api() đã báo lỗi */ }
+        });
+
+        document.getElementById('password-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = e.target;
+            try {
+                await api('PUT', '/api/users/me/password', {
+                    oldPassword: f.elements.namedItem('oldPassword').value,
+                    newPassword: f.elements.namedItem('newPassword').value,
+                });
+                f.reset();
+                showToast('Đã đổi mật khẩu', 'success');
+            } catch { /* api() đã báo lỗi */ }
+        });
+    </script>
+</body>
+</html>

@@ -5,14 +5,22 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
   ],
   "item": [
     {
       "name": "Đăng ký",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/auth/register",
         "body": {
           "mode": "raw",
@@ -21,22 +29,15 @@
       }
     },
     {
-      "name": "Đăng nhập (admin)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "url": "{{baseUrl}}/api/auth/login",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@shop.vn\",\n  \"password\": \"Admin@123\"\n}"
-        }
-      }
-    },
-    {
       "name": "Đăng nhập (khách An)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
@@ -46,15 +47,17 @@
     },
     {
       "name": "Ai đang đăng nhập",
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
-    },
-    {
-      "name": "Thử quyền admin (chưa có API thật: admin được 404, khách 403, chưa đăng nhập 401)",
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
     },
     {
       "name": "Đăng xuất",
-      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout"
+      }
     }
   ]
 }

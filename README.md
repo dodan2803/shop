@@ -71,9 +71,9 @@ shop/
     repository/   truy vấn CSDL
     entity/       lớp Java ứng với bảng
     dto/          dữ liệu gửi/nhận
-    config/       interceptor phân quyền
+    config/       cấu hình chung, xử lý lỗi
   src/main/resources/
-    static/       html, css, js, ảnh (admin/ cho trang quản trị)
+    static/       html, css, js, ảnh
     application.properties
   database/       schema.sql, seed.sql
   postman/        bộ API mẫu đã export
@@ -91,19 +91,25 @@ Làm theo đúng khuôn của chức năng mẫu "danh mục" (`GET /api/categor
 6. **Giao diện**: gọi bằng `api('GET', '/api/...')` trong `js/api.js`.
 
 API cần đăng nhập: gọi `authService.requireUser(session)` ở đầu hàm Service/Controller.
-API admin: đặt dưới `/api/admin/...`, `AdminInterceptor` tự chặn người không phải ADMIN.
 
 ## Giao diện chung
 
 | File | Để làm gì |
 | --- | --- |
-| `css/common.css` | Màu, nút, form, bảng, thẻ sản phẩm, khung admin |
+| `css/common.css` | Màu, nút, form, bảng, thẻ sản phẩm |
 | `css/shop.css` | Riêng các trang khách xem hàng: banner, cột lọc, phân trang, trang chi tiết |
-| `js/api.js` | `api()`, `getCurrentUser()`, `requireLogin()`, `requireAdmin()`, `showToast()`, `formatPrice()`, `escapeHtml()` |
+| `js/api.js` | `api()`, `getCurrentUser()`, `requireLogin()`, `showToast()`, `formatPrice()`, `escapeHtml()` |
 | `js/layout.js` | Header, menu danh mục, footer cho trang khách: trang chỉ cần `<div id="site-header">` và `<div id="site-footer">`. Có `renderProductCard(product)` vẽ một thẻ sản phẩm |
-| `js/admin-layout.js` | Menu trái và thanh trên cho trang trong `admin/` |
 
-Xem `index.html` (trang khách) và `admin/dashboard.html` (trang admin) làm mẫu.
+Xem `index.html` làm mẫu.
+
+## Ảnh sản phẩm
+
+Web không có chức năng tải ảnh lên. Muốn thêm ảnh cho sản phẩm:
+
+1. Chép file ảnh vào `src/main/resources/static/images/products/` (đặt tên không dấu, không khoảng trắng).
+2. Chạy lại server.
+3. Trong `database/seed.sql`, ghi đường dẫn `/images/products/<tên file>` vào cột `thumbnail` của bảng `products`.
 
 ## Git
 

@@ -25,17 +25,6 @@
                         <div id="brand-filter"></div>
                     </div>
                     <div class="filter-group">
-                        <h3>Khoảng giá</h3>
-                        <div id="price-presets"></div>
-                        <form class="price-range" id="price-form">
-                            <input type="number" class="form-control" id="min-input" placeholder="Từ" min="0" step="0.1">
-                            <span>–</span>
-                            <input type="number" class="form-control" id="max-input" placeholder="Đến" min="0" step="0.1">
-                            <button class="btn btn-sm" type="submit">OK</button>
-                        </form>
-                        <p class="muted" style="font-size:12px;margin:6px 0 0">Đơn vị: triệu đồng</p>
-                    </div>
-                    <div class="filter-group">
                         <a href="#" id="clear-filters" class="btn btn-sm btn-block">Xoá bộ lọc</a>
                     </div>
                   </details>
@@ -48,11 +37,6 @@
                             <h1 id="title">Sản phẩm</h1>
                             <span class="muted" id="count"></span>
                         </div>
-                        <select class="form-control" id="sort" aria-label="Sắp xếp">
-                            <option value="newest">Mới nhất</option>
-                            <option value="price_asc">Giá tăng dần</option>
-                            <option value="price_desc">Giá giảm dần</option>
-                        </select>
                     </div>
                     <div class="product-grid" id="grid"></div>
                     <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
@@ -68,24 +52,11 @@
     <script>
         /*
          * Cách trang này giữ "trạng thái lọc": mọi lựa chọn nằm trên ĐƯỜNG DẪN
-         *   /products.html?category=laptop&brand=1&minPrice=15000000&sort=price_asc&page=2
+         *   /products.html?category=laptop&brand=1&page=2
          * Đổi một lựa chọn = mở lại trang với đường dẫn mới. Nhờ vậy bấm Back vẫn đúng,
          * và gửi đường dẫn cho người khác thì họ thấy y hệt kết quả lọc.
          */
         const params = new URLSearchParams(location.search);
-        const MILLION = 1000000;
-
-        // Khoảng giá có sẵn, đơn vị đồng. null = không giới hạn phía đó.
-        const PRICE_PRESETS = [
-            { label: 'Dưới 2 triệu',   min: null,          max: 2 * MILLION },
-            { label: '2 – 5 triệu',    min: 2 * MILLION,   max: 5 * MILLION },
-            { label: '5 – 10 triệu',   min: 5 * MILLION,   max: 10 * MILLION },
-            { label: '10 – 15 triệu',  min: 10 * MILLION,  max: 15 * MILLION },
-            { label: '15 – 25 triệu',  min: 15 * MILLION,  max: 25 * MILLION },
-            { label: '25 – 35 triệu',  min: 25 * MILLION,  max: 35 * MILLION },
-            { label: 'Trên 35 triệu',  min: 35 * MILLION,  max: null },
-        ];
-
         /** Đổi vài tham số rồi mở lại trang. Đổi bộ lọc thì luôn quay về trang 1. */
         function goWith(changes, keepPage = false) {
             const next = new URLSearchParams(params);
@@ -135,46 +106,6 @@
                 const ids = [...box.querySelectorAll('input:checked')].map(input => input.value);
                 goWith({ brand: ids });
             });
-        }
-
-        function renderPriceFilter() {
-            const min = params.get('minPrice');
-            const max = params.get('maxPrice');
-            const box = document.getElementById('price-presets');
-
-            box.innerHTML = PRICE_PRESETS.map((p, i) => {
-                const checked = String(p.min ?? '') === (min ?? '') && String(p.max ?? '') === (max ?? '')
-                                && (min || max);
-                return `
-                    <label class="check">
-                        <input type="radio" name="price" value="${i}" ${checked ? 'checked' : ''}>
-                        ${p.label}
-                    </label>`;
-            }).join('');
-
-            box.addEventListener('change', e => {
-                const preset = PRICE_PRESETS[e.target.value];
-                goWith({ minPrice: preset.min, maxPrice: preset.max });
-            });
-
-            // Ô tự nhập, tính bằng triệu: 15.5 → 15.500.000 đồng
-            const minInput = document.getElementById('min-input');
-            const maxInput = document.getElementById('max-input');
-            if (min) minInput.value = min / MILLION;
-            if (max) maxInput.value = max / MILLION;
-
-            document.getElementById('price-form').addEventListener('submit', e => {
-                e.preventDefault();   // không để form tự gửi đi, mình tự đổi đường dẫn
-                const toVnd = v => v === '' ? null : Math.round(Number(v) * MILLION);
-                goWith({ minPrice: toVnd(minInput.value), maxPrice: toVnd(maxInput.value) });
-            });
-        }
-
-        /* ---------------------------------------------------- sắp xếp */
-        function setupSort() {
-            const select = document.getElementById('sort');
-            select.value = params.get('sort') || 'newest';
-            select.addEventListener('change', () => goWith({ sort: select.value }));
         }
 
         /* ---------------------------------------------------- lưới sản phẩm + phân trang */
@@ -230,10 +161,10 @@
             nav.innerHTML = html;
         }
 
-        /** Bỏ hãng, giá, trang; giữ danh mục và từ khoá đang xem. */
+        /** Bỏ hãng và trang; giữ danh mục và từ khoá đang xem. */
         function clearFilters(e) {
             e.preventDefault();
-            goWith({ brand: [], minPrice: null, maxPrice: null, sort: null });
+            goWith({ brand: [] });
         }
         document.getElementById('clear-filters').addEventListener('click', clearFilters);
 
@@ -242,8 +173,6 @@
 
         renderTitle();
         renderBrandFilter();
-        renderPriceFilter();
-        setupSort();
         loadProducts();
     </script>
 </body>

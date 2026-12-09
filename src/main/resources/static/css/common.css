@@ -392,6 +392,7 @@ main.page {
 
 .badge {
     display: inline-block;
+    white-space: nowrap;
     padding: 2px 8px;
     border-radius: 999px;
     font-size: 12px;
@@ -433,6 +434,21 @@ main.page {
     box-shadow: 0 0 0 3px rgba(215, 0, 24, 0.12);
 }
 
+/* Khung báo lỗi phía trên form (câu lỗi lấy từ server) */
+.form-error {
+    background: #fee2e2;
+    color: var(--danger);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 70px;
+}
+
 /* ---------------------------------------------------------- bảng */
 .table {
     width: 100%;
@@ -450,6 +466,7 @@ main.page {
 }
 
 .table th {
+    white-space: nowrap;
     background: #f9fafb;
     font-weight: 600;
     color: var(--text-muted);

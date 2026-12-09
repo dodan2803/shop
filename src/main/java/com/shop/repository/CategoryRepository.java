@@ -13,4 +13,13 @@ import java.util.Optional;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
     /** Trang danh sách mở theo đường dẫn /category.html?slug=laptop. */
     Optional<Category> findBySlug(String slug);
+
+    /* Kiểm tra trùng khi thêm (existsBy...) và khi sửa (...AndIdNot: trùng với danh mục KHÁC). */
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Long id);
+
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, Long id);
 }

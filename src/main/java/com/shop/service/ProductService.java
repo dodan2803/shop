@@ -12,7 +12,6 @@ import com.shop.repository.CategoryRepository;
 import com.shop.repository.ProductImageRepository;
 import com.shop.repository.ProductRepository;
 import com.shop.repository.ProductSpecRepository;
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
@@ -60,11 +59,8 @@ public class ProductService {
         if (filter.page() < 1) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Số trang phải từ 1 trở lên");
         }
-        if (filter.minPrice() != null && filter.maxPrice() != null && filter.minPrice() > filter.maxPrice()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Giá thấp nhất không được lớn hơn giá cao nhất");
-        }
         String sort = filter.sort() == null ? "newest" : filter.sort();
-        if (!List.of("newest", "price_asc", "price_desc").contains(sort)) {
+        if (!List.of("newest").contains(sort)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Cách sắp xếp không hợp lệ");
         }
 
@@ -80,9 +76,6 @@ public class ProductService {
         Specification<Product> spec = (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
 
-            // Giá khách thực trả = giá giảm nếu có, không thì giá gốc. SQL: COALESCE(sale_price, price)
-            Expression<Long> currentPrice = cb.coalesce(root.get("salePrice"), root.get("price"));
-
             conditions.add(cb.isTrue(root.get("active")));             // luôn luôn: chỉ hàng đang bán
 
             if (catId != null) {
@@ -90,12 +83,6 @@ public class ProductService {
             }
             if (filter.brandIds() != null && !filter.brandIds().isEmpty()) {
                 conditions.add(root.get("brand").get("id").in(filter.brandIds()));  // brand_id IN (1, 2)
-            }
-            if (filter.minPrice() != null) {
-                conditions.add(cb.greaterThanOrEqualTo(currentPrice, filter.minPrice()));
-            }
-            if (filter.maxPrice() != null) {
-                conditions.add(cb.lessThanOrEqualTo(currentPrice, filter.maxPrice()));
             }
             if (hasText(filter.q())) {
                 // "asus 4060" → tên phải chứa "asus" VÀ chứa "4060" (không cần đứng liền nhau).
@@ -108,11 +95,7 @@ public class ProductService {
             // Sắp xếp. Spring chạy hàm này 2 lần: một lần lấy dữ liệu, một lần ĐẾM tổng số dòng
             // (để biết có bao nhiêu trang). Câu đếm trả về Long và không cần ORDER BY.
             if (query.getResultType() != Long.class) {
-                switch (sort) {
-                    case "price_asc" -> query.orderBy(cb.asc(currentPrice), cb.desc(root.get("id")));
-                    case "price_desc" -> query.orderBy(cb.desc(currentPrice), cb.desc(root.get("id")));
-                    default -> query.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
-                }
+                query.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
             }
 
             return cb.and(conditions.toArray(new Predicate[0]));
